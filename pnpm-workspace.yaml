@@ -1,0 +1,4 @@
+# Wrangler's native toolchain needs these install scripts.
+allowBuilds:
+  esbuild: true
+  workerd: true
