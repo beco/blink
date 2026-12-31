@@ -1,6 +1,6 @@
 export const HTML = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shortener</title><link rel="stylesheet" href="/admin/app.css"></head>
-<body><main><header><div><h1>Shortener</h1><p id="identity"></p></div><a href="/cdn-cgi/access/logout">Sign out</a></header>
+<body><main><header><div><h1>blink</h1><p id="identity"></p></div><a href="/cdn-cgi/access/logout">Sign out</a></header>
 <section><h2 id="form-heading">Create link</h2><form id="editor">
 <label>Destination URL<input id="url" type="url" required maxlength="4096" placeholder="https://example.com/article"></label>
 <div class="form-row"><label>Custom slug (optional)<input id="slug" maxlength="64" placeholder="Auto-generated"></label><label>Title<input id="title" maxlength="200" placeholder="Optional label"></label></div>
