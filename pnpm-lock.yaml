@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      postal-mime:
+        specifier: ^4.3.1
+        version: 4.3.1
     devDependencies:
       wrangler:
         specifier: ^4.0.0
@@ -483,6 +487,10 @@ packages:
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
 
+  postal-mime@4.3.1:
+    resolution: {integrity: sha512-O254tjdWcKUUEtZ6M0/PlXnxIoPMjDMfOnxiKS6Ag8/BPqPQUFuZ7O6HJRG8/0fItz6pZH5pwL/2w28osfe2fQ==}
+    engines: {node: '>=20'}
+
   semver@7.8.6:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
@@ -876,6 +884,8 @@ snapshots:
   path-to-regexp@6.3.0: {}
 
   pathe@2.0.3: {}
+
+  postal-mime@4.3.1: {}
 
   semver@7.8.6: {}
 

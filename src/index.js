@@ -1,6 +1,7 @@
 import { HttpError, createLink, updateLink, deleteLink } from "./links.js";
 import { trackHit, getStats } from "./analytics.js";
 import { HTML, JS, CSS } from "./dashboard.js";
+import { handleTelegram } from "./telegram.js";
 
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
 const respond = (body,status=200,extra={}) => new Response(body,{status,headers:{...headers,...extra}});
@@ -9,6 +10,7 @@ const adminHeaders = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
     "X-Frame-Options": "DENY", "X-Robots-Tag": "noindex, nofollow"
 };
+
 async function readBody(request) {
     if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) throw new HttpError(415,"JSON required.");
     // Bound actual bytes even if Content-Length is absent or incorrect.
@@ -30,6 +32,7 @@ async function readBody(request) {
         return body;
     } catch { throw new HttpError(400,"Invalid JSON object."); }
 }
+
 async function admin(request,env,ctx,url) {
     if (!env.ACCESS_AUD || !ctx.access || ctx.access.aud !== env.ACCESS_AUD) throw new HttpError(403,"Access required.");
     const identity = await ctx.access.getIdentity();
@@ -80,8 +83,13 @@ async function admin(request,env,ctx,url) {
 
 export default {
     async fetch(request,env,ctx) {
+
         const url = new URL(request.url);
+
         try {
+            if (url.pathname === "/webhooks/telegram")
+              return await handleTelegram(request, env);
+
             if (url.pathname === "/admin" || url.pathname.startsWith("/admin/"))
               return await admin(request,env,ctx,url);
 

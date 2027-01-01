@@ -16,7 +16,11 @@
 		"_comment": "no leaked secret info, just an id",
 		"SLUG_LENGTH": "6",
 		"NOT_FOUND_URL": "https://b3co.com/?go",
-		"INACTIVE_URL": "https://b3co.com/?go"
+		"INACTIVE_URL": "https://b3co.com/?go",
+		"BASE_URL": "https://go.b3co.com",
+		"TELEGRAM_ALLOWED_USERS": [
+        "31831434"
+    ]
 	},
 	"access": {
 		"dev": {
