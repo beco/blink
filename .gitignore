@@ -4,3 +4,8 @@ node_modules/
 .env*
 .DS_Store
 local/
+
+!.dev.vars.example
+!.env.deploy.example
+wrangler.production.json
+backup.sql
