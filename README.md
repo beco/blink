@@ -263,4 +263,4 @@ Use `pnpm test` for automated verification. The mock Access context and Telegram
 
 ## License
 
-See the repository for its licensing terms. If no license is present, contact the owner for permission to redistribute or modify it.
+Blink is released under the [MIT License](LICENCE.md).
