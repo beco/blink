@@ -1,7 +1,9 @@
 import { createLink } from "./links.js";
+import { getBaseUrl, getSlugLength, getTelegramAllowedUsers } from "./config.js";
 
 async function sendMessage(env, chatId, text) {
-    const response = await fetch(
+    let response;
+    try { response = await fetch(
         `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
         {
             method: "POST",
@@ -16,7 +18,7 @@ async function sendMessage(env, chatId, text) {
                 }
             })
         }
-    );
+    ); } catch { throw new Error("Telegram sendMessage network failure"); }
 
     const result = await response.json();
 
@@ -30,6 +32,10 @@ export async function handleTelegram(request, env) {
         return new Response("Method not allowed", {
             status: 405
         });
+    }
+
+    if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
+        return new Response("Not found", { status: 404 });
     }
 
     const secret = request.headers.get(
@@ -48,14 +54,14 @@ export async function handleTelegram(request, env) {
     const update = await request.json();
     const message = update.message;
 
-    if (!message?.text || message.chat.type !== "private") {
+    if (!message?.text || message.chat?.type !== "private") {
         return new Response("OK");
     }
 
     const userId = String(message.from?.id);
     const chatId = message.chat.id;
 
-    if (!env.TELEGRAM_ALLOWED_USERS?.includes(userId)) {
+    if (!getTelegramAllowedUsers(env.TELEGRAM_ALLOWED_USERS).has(userId)) {
         return new Response("OK");
     }
 
@@ -84,6 +90,9 @@ export async function handleTelegram(request, env) {
         }
     }
 
+    // Validate runtime configuration before mutating D1.
+    const baseUrl = getBaseUrl(env, request);
+    const slugLength = getSlugLength(env);
     let link;
 
     try {
@@ -91,7 +100,7 @@ export async function handleTelegram(request, env) {
             env.DB,
             { url, slug },
             `telegram:${userId}`,
-            Number(env.SLUG_LENGTH || 6)
+            slugLength
         );
     } catch (error) {
         await sendMessage(
@@ -106,7 +115,7 @@ export async function handleTelegram(request, env) {
     }
 
     const shortUrl =
-        `${env.BASE_URL.replace(/\/$/, "")}/${link.slug}`;
+        `${baseUrl}/${link.slug}`;
 
     await sendMessage(
         env,

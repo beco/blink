@@ -1,17 +1,19 @@
 {
-  "name": "edge-shortener",
-  "version": "0.1.0",
+  "name": "blink",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "db:local": "wrangler d1 migrations apply blink --local",
-    "db:remote": "wrangler d1 migrations apply blink --remote",
-    "test": "node --test"
+    "dev": "wrangler dev --local",
+    "deploy": "node --env-file-if-exists=.env.deploy scripts/production.mjs deploy",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "node --env-file-if-exists=.env.deploy scripts/production.mjs migrate",
+    "test": "node --test",
+    "deploy:config": "node --env-file-if-exists=.env.deploy scripts/production.mjs config",
+    "db:export": "node --env-file-if-exists=.env.deploy scripts/production.mjs export"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

@@ -2,9 +2,15 @@ import { HttpError, createLink, updateLink, deleteLink } from "./links.js";
 import { trackHit, getStats } from "./analytics.js";
 import { HTML, JS, CSS } from "./dashboard.js";
 import { handleTelegram } from "./telegram.js";
+import { getSlugLength, getFallbackUrl } from "./config.js";
 
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
 const respond = (body,status=200,extra={}) => new Response(body,{status,headers:{...headers,...extra}});
+function fallback(request, env, kind) {
+    const url = getFallbackUrl(env, request, kind);
+    if (url) return respond(null,302,{"Location":url});
+    return kind === "inactive" ? respond("Link inactive",410) : respond("Not found",404);
+}
 const json = (body,status=200) => respond(JSON.stringify(body),status,{"Content-Type":"application/json; charset=utf-8"});
 const adminHeaders = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
@@ -69,7 +75,7 @@ async function admin(request,env,ctx,url) {
         }
     }
     if (method === "POST" && path === "/admin/api/links") {
-        return json(await createLink(env.DB,await readBody(request),identity.email,Number(env.SLUG_LENGTH || 6)),201);
+        return json(await createLink(env.DB,await readBody(request),identity.email,getSlugLength(env)),201);
     }
     const match = path.match(/^\/admin\/api\/links\/(\d+)$/);
     if (match) {
@@ -99,27 +105,13 @@ export default {
             if (url.pathname === "/robots.txt")
               return respond("User-agent: *\nDisallow: /admin\n",200,{"Content-Type":"text/plain"});
 
+            if (url.pathname === "/") return fallback(request,env,"root");
             const slug = url.pathname.slice(1);
-
-            if (!/^[A-Za-z0-9_-]{1,64}$/.test(slug)) {
-              return env.NOT_FOUND_URL
-                ? Response.redirect(env.NOT_FOUND_URL, 302)
-                : respond("Not found. No redirect.", 404);
-            }
+            if (!/^[A-Za-z0-9_-]{1,64}$/.test(slug)) return fallback(request,env,"missing");
 
             const link = await env.DB.prepare("SELECT id,url,active,deleted_at FROM links WHERE slug=?").bind(slug).first();
-
-            if (!link || link.deleted_at) {
-              return env.NOT_FOUND_URL
-                ? Response.redirect(env.NOT_FOUND_URL, 302)
-                : respond("Not found", 404);
-            }
-
-            if (!link.active) {
-              return env.INACTIVE_URL
-                ? Response.redirect(env.INACTIVE_URL, 302)
-                : respond("Link inactive", 410);
-            }
+            if (!link || link.deleted_at) return fallback(request,env,"missing");
+            if (!link.active) return fallback(request,env,"inactive");
 
             if (request.method === "GET")
               trackHit(request,env,ctx,link);

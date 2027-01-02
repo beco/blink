@@ -1,42 +1,22 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "edge-shortener",
-	"main": "src/index.js",
-	"compatibility_date": "2026-12-01",
-	"workers_dev": false,
-	"preview_urls": false,
-	"routes": [
-		{
-      "pattern": "go.b3co.com",
-			"custom_domain": true
-		}
-	],
-	"vars": {
-		"ACCESS_AUD": "3e8aa2b1c56b992df9ccee08c3c4de3b31a3b4ff96d6b90e6be9eacf66b4c74e",
-		"_comment": "no leaked secret info, just an id",
-		"SLUG_LENGTH": "6",
-		"NOT_FOUND_URL": "https://b3co.com/?go",
-		"INACTIVE_URL": "https://b3co.com/?go",
-		"BASE_URL": "https://go.b3co.com",
-		"TELEGRAM_ALLOWED_USERS": [
-        "31831434"
-    ]
-	},
-	"access": {
-		"dev": {
-			"aud": "3e8aa2b1c56b992df9ccee08c3c4de3b31a3b4ff96d6b90e6be9eacf66b4c74e",
-			"_comment": "no leaked secret info, just an id",
-			"identity": {
-        "email": "aalcocer@gmail.com"
-			}
-		}
-	},
-	"d1_databases": [
-		{
-			"binding": "DB",
-      "database_name": "blink",
-			"database_id": "a9c4659d-d710-4e84-811c-e9bbfae49335",
-			"migrations_dir": "migrations"
-		}
-	]
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "blink-local",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "access": {
+    "dev": {
+      "aud": "blink-local-dev",
+      "identity": { "email": "developer@example.com" }
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "blink-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
